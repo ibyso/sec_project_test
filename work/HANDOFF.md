@@ -4,30 +4,33 @@
 2026-12-09 / head_agent (세션 종료·인계)
 
 ## 2) 진행 중 작업
-- S0 진행 중. T0-01·02·03·06·07 ✅. 다음은 T0-04(`docs/` 계약), T0-05(환경 준비, 설치 승인 필요).
+- S0 진행 중. T0-01·02·03·06·07 ✅. 대기: **T0-08**(전체 개발 계획 수립) → T0-04(`docs/` 세부 문서) → T0-05(환경 준비, 설치 승인 필요).
+- T0-08 사용자 요구(2026-12-09): 실제 작업 없이 PRD 기반 개발 과정을 한 파일로 정리. 없는 내용 추가 금지, PRD 충분히 반영, 과정·데이터 누락 없음. 세부 항목은 `docs/` 개별 파일(이후 작성)을 참조하도록 작성하고, 이번에는 전체 계획만 작성.
 
 ## 3) 바뀐 파일과 이유
 | 파일 | 이유 |
 |---|---|
-| `saas_prd_and_architecture_v2_updated.md` | 사용자가 등록한 **설계 기준**(D-008). 에이전트는 수정하지 않음 |
-| `archive/prd_v2/` | 이전 PRD v2·검토 3종 보관(README 포함) |
-| `work/PROJECT.md`, `DECISIONS.md`, `TASKS.md`, `ROADMAP.md` | 결정 확정 반영 |
-| `.gitignore` | `.env`·로컬 설정·빌드 산출물 제외 |
+| `CLAUDE.md` | 공통 원칙에 "설계 기준 PRD 읽기" 규칙 추가(D-010) |
+| `work/DECISIONS.md` | D-010 추가 |
+| `work/TASKS.md` | T0-08 추가 |
+| `work/HANDOFF.md` | 인계 갱신 |
+| (삭제) `work/DEV_PLAN.md` | PRD §6.2 DDL 미정독 상태로 작성한 1차 초안. 커밋 전 사용자 지시로 삭제 |
 
 ## 4) 검증
-- 설계 기준 PRD의 권장안 반영은 **표본만 확인**: `qb_cleanup`·`beta_allowlist`·`DISCARDED`·`away_starts_at`·`+09:00`·`webhook:{delivery_id}`·`UNIQUE(owner_user_id)` 존재, `pgcrypto`·`quietbridge/` 없음. 전수 정합성은 **미확인**(T0-04에서 수행).
-- DDL은 실제 PostgreSQL에 적용하지 않음(**미확인**).
+- PRD 읽기 결과(2026-12-09): 1~370줄·1102~1620줄은 정독, **371~1101줄(§6.2 DDL)은 미정독**(객체 목록 grep·일부 발췌만). 1102줄부터 520줄 단위 읽기는 토큰 한도(25,000) 초과로 실패, 240줄 단위는 성공.
+- 설계 기준 PRD의 권장안 반영 전수 정합성 **미확인**(T0-04에서 수행). DDL은 실제 PostgreSQL에 적용하지 않음(**미확인**).
 
 ## 5) 막힌 점·미결
 - 설계 기준 PRD 본문이 `PRD_REVIEW_V2.md`를 파일명으로 참조함 → 현재 위치 `archive/prd_v2/PRD_REVIEW_V2.md`(PRD는 사용자 관리라 수정하지 않음).
 - Docker Desktop 설치는 사용자 승인 전(D-002). 승인 시 WSL2·가상화 사용 가능 여부 함께 확인.
+- PRD §11: "S6 출시 게이트 전 실제 악성코드 스캔 구현 및 T16 검증"을 `work/ROADMAP.md` 필수 조건으로 등록하라는 지시가 있으나 아직 미반영(사용자 확인 후 반영).
 
 ## 6) 다음 할 일 (우선순위)
-1. T0-04: 설계 기준 PRD에서 `docs/00_common.md` → DB → API → 화면 계약 작성. 작성 중 PRD 내부 불일치는 구현하지 말고 보고.
-2. T0-05: Docker 설치 승인 확인 → compose(PG16·Redis·MinIO·Mailpit·PDF 렌더러).
-3. S1 작업 분해·위임(모노레포, DDL 마이그레이션, OAuth/세션, 테넌트 격리 테스트).
+1. T0-08: PRD 전체를 **250줄 이하씩 나눠 끝까지** 정독(특히 371~1101줄 DDL) → 전체 개발 계획 파일 작성. 끝까지 읽지 못하면 중지·보고. `archive/`는 사용자 요청 없이 조회하지 않음.
+2. T0-04: 계획 확정 후 `docs/` 세부 문서 작성(00_common → DB → API → 화면).
+3. T0-05: Docker 설치 승인 확인 → compose(PG16·Redis·MinIO·Mailpit·PDF 렌더러).
 
 ## 실행 환경 (2026-12-09 확인)
-- 있음: Python 3.12.13·3.14(uv), uv 0.11.28, Node 24.19, npm 11.17, git 2.55
+- 있음: Python 3.12.13·3.14(uv), uv 0.11.28, Node 24.19, npm 11.17, git 2.55. bash의 `python`은 Windows 스토어 스텁이라 실행되지 않음(`uv run python` 사용).
 - 없음: Docker, PostgreSQL, Redis, gh CLI
-- git: `main` 브랜치, 첫 커밋 완료. 원격 없음. 서버·DB 미기동.
+- git: 작업 브랜치 `chore/s0-handoff`(이번 인계 커밋), `main`은 첫 커밋 상태. 원격 없음. 서버·DB 미기동(5432·6379·8000·5173 LISTEN 없음).
