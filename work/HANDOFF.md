@@ -1,39 +1,49 @@
 # HANDOFF
 
 ## 1) 갱신 일시·작업자
-2026-12-10 / head_agent (T0-08 확정, 세션 종료·인계)
+2026-12-10 / head_agent (T0-04 완료, 세션 종료)
 
 ## 2) 진행 중 작업
-- S0 진행 중. T0-01·02·03·06·07·**08** ✅. 다음: **T0-04**(`docs/` 계약 13개 파일) → T0-05(환경 준비, 사용자 지시로 보류·설치 승인 필요).
-- 전체 개발 계획은 `work/DEV_PLAN.md`(D-011~D-013 확정). 단계 S0~S6은 PRD §11 Gate 0~Week 6과 대응한다.
+- S0 단계. T0-04까지 완료(`work/TASKS.md`). 다음 작업은 사용자가 OI-001~OI-024를 결정하는 것이다.
+- 사용자 지시(2026-12-10, 다음 지시 전까지 유지)
+  - 설계만 한다. 개발·Docker(T0-05)는 지시 전 금지.
+  - PRD는 `saas_prd_and_architecture_v2_updated.md`만 참조하고 `archive/`는 열람하지 않는다.
+  - 실제 환경 확인은 생략한다.
 
-## 3) 바뀐 파일과 이유 (2026-12-10 세션)
-| 파일 | 이유 |
-|---|---|
-| `work/DEV_PLAN.md` (신규) | T0-08 전체 개발 계획: 단계별 항목, `docs/` 13개 파일 구조, 데이터 범위(테이블 43개), 외부 연동·워커, 미결 |
-| `work/ROADMAP.md` | 현재 위치 갱신, "필수 조건" 절 추가(악성코드 스캔 S6 일정만, D-012) |
-| `work/DECISIONS.md` | D-011(주차 미지정 항목 배정안 채택), D-012(스캔 일정만 배정·방식 보류), D-013(`docs/` 13개 파일 구조) |
-| `work/TASKS.md` | T0-08 ✅ |
-| `work/HANDOFF.md` | 인계 갱신 |
+## 3) 바뀐 파일
+- 신규
+  - `docs/00`~`95`: 13개
+  - `docs/99_open_issues.md`
+  - `work/DOCS_CONTRACT.md`: docs 소유 배정·형식. docs 수정 시 기준
+  - `work/AGENT_LOG.md`
+  - `tools/docs_check/`
+- 갱신: `work/DECISIONS.md`(D-014), `work/TASKS.md`, `work/ROADMAP.md`, `work/DEV_PLAN.md`
 
 ## 4) 검증
-- PRD 읽기(2026-12-10): 500줄 단위는 토큰 한도 초과로 실패(27,187 > 25,000). 250줄 단위 7구간으로 1~1621줄 전체 정독 완료.
-- DEV_PLAN 누락 검사(스크립트): PRD DDL 테이블 43개, trigger 함수 전부, TX01~TX14, T01~T21, §9.1 화면 경로 포함 확인.
-- 미확인: 설계 기준 PRD의 권장안 반영 전수 정합성(T0-04에서 수행), DDL 실제 PostgreSQL 적용.
+- 명령: `PYTHONIOENCODING=utf-8 uv run python tools/docs_check/check_docs.py docs saas_prd_and_architecture_v2_updated.md`
+  - 결과: 통과
+- 명령: `PYTHONIOENCODING=utf-8 uv run python tools/docs_check/xref.py docs`
+  - 결과: 교차 참조 307건 모두 대상 절이 있음
+- 검사 범위와 미확인 범위는 `work/TASKS.md` T0-04 비고에 있다.
+- 예외: `docs/02_db_core.md` §4.5의 DDL 블록은 L1060을 빼고 앞뒤를 이어 붙인 것이다. 빠진 L1060은 60 소유다.
 
 ## 5) 막힌 점·미결
-- 설계 기준 PRD 본문이 `PRD_REVIEW_V2.md`를 파일명으로 참조함 → 실제 위치 `archive/prd_v2/PRD_REVIEW_V2.md`(PRD는 사용자 관리라 수정하지 않음).
-- Docker Desktop 설치 승인 전(D-002). 승인 시 WSL2·가상화 사용 가능 여부 함께 확인.
-- 악성코드 스캔 검증 방식·도구 보류(D-012, S6 이전 결정).
-- 그 밖의 선행 확인 사항은 `work/DEV_PLAN.md` §6에 있다(인력·예산·메일 공급자, LLM 공급자, 법률 검토, JCS 라이브러리 등).
+- 사용자 결정 필요
+  - `docs/99_open_issues.md`의 OI-001~OI-024. 일부는 DDL 추가가 필요하다.
+  - D-014: 제안 상태
+- 그 밖의 미결: D-002(Docker), D-012(악성코드 스캔), `work/DEV_PLAN.md` §6
+- 운영 참고
+  - Git Bash에서는 `TZ` 지정이 적용되지 않는다. KST 시각은 PowerShell로 변환한다.
+  - 서브에이전트 지시문에 PRD 250줄 분할 읽기와 archive 금지를 넣는다.
 
-## 6) 다음 할 일 (우선순위)
-1. T0-04: `work/DEV_PLAN.md` §2의 `docs/` 13개 파일 작성(00_common → DB → API → 화면). PRD는 250줄 이하로 나눠 끝까지 정독한다(D-010). 서브에이전트 지시문에도 이 규칙을 넣는다.
-2. 악성코드 스캔 검증 방식·도구 결정(D-012), S6 이전.
-3. T0-05: Docker 설치 승인 확인 → compose(PG16·Redis·MinIO·Mailpit·PDF 렌더러).
+## 6) 다음 할 일
+1. D-014 확인을 받고 OI-001~OI-024 결정을 받는다.
+2. 결정은 `work/DECISIONS.md`에 기록하고, 해당 docs에 날짜를 붙인 새 절로 반영한다. 반영 후 4)의 검증 명령을 재실행한다.
+3. T0-05와 S1 개발은 사용자 지시가 있을 때만 시작한다.
 
-## 실행 환경 (2026-12-10 확인)
-- 있음: Python 3.12.13·3.14(uv), uv 0.11.28, Node 24.19, npm 11.17, git 2.55. bash의 `python`은 Windows 스토어 스텁이라 실행되지 않음(`uv run python` 사용).
-- 없음: Docker, PostgreSQL, Redis, gh CLI.
-- 서버·DB 미기동(5432·6379·8000·5173 LISTEN 없음).
-- git: 작업 브랜치 `chore/s0-handoff`(원격 `origin/chore/s0-handoff` 추적), `main`은 첫 커밋 상태. 커밋은 사용자 요청 시에만(D-009).
+## 실행 환경
+- 2026-12-10 이전 세션에서 확인했다. 이번 세션은 확인을 생략했다.
+- 있음: uv(Python 3.12/3.14), Node 24, npm 11, git
+  - bash의 `python`은 스텁이므로 `uv run python`을 쓴다.
+- 없음: Docker, PostgreSQL, Redis, gh CLI
+- git: 브랜치 `chore/s0-handoff`
